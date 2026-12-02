@@ -1,0 +1,22 @@
+name: Owner Auto-Merge
+
+on:
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  owner-auto-merge:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == github.repository_owner
+    steps:
+      - name: Approve and Queue Squash Auto-Merge
+        run: |
+          gh pr review --approve "$PR_URL"
+          gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
