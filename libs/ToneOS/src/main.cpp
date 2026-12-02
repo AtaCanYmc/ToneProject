@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <BLEDevice.h>
 #include "ToneController.h"
 
 #if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(ARDUINO_ESP32C3_DEV)
