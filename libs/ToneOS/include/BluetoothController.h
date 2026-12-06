@@ -19,8 +19,8 @@
  * This structure is used to represent a key-value pair for logging purposes.
  */
 struct KVP {
-    String key{};
-    String value{};
+    String key;
+    String value;
 };
 
 /**
