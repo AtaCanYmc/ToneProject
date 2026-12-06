@@ -70,18 +70,7 @@ Section cut $A-A'$ through the central vertical axis exposes the electromechanic
 
 The hardware stack is organized in vertical layers from top to base:
 
-```mermaid
-flowchart TD
-    L1["1. Elliptical Tactile Control Surface (Anodized/Polished Aluminum) - 82 mm span"]
-    L2["2. Rotation Center Sphere & Spherical Bushing - 16.80 mm neck"]
-    L3["3. 2-Axis Analog Thumbstick Assembly with Push-to-Click Switch"]
-    L4["4. Translucent Frosted Polycarbonate Light Diffuser Layer - 19.30 mm tier"]
-    L5["5. WS2812B NeoPixel Ring (11 to 13 Individually Addressable RGB LEDs)"]
-    L6["6. Main PCB (ESP32 SoC + Power Management + USB-C Charger) - 144 mm bay"]
-    L7["7. Bottom Housing & Anti-Slip Base Plate - 205 mm envelope"]
-
-    L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7
-```
+![Tone Hardware Layer Stack](assets/diagrams/hardware-layer-stack.svg)
 
 ---
 

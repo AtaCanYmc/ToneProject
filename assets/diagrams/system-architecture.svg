@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="sys-title sys-desc">
+  <title id="sys-title">Tone System Architecture</title>
+  <desc id="sys-desc">End-to-end data flow from the ESP32 Tone hardware peripheral over Bluetooth 5.1 LE to ToneTerminal and host OS audio mixers.</desc>
+  <defs>
+    <style>
+      .bg { fill: #080a0f; }
+      .zone { fill: #0f1420; stroke: #1e293b; stroke-width: 1.5; rx: 12; }
+      .zone-label { fill: #94a3b8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .node { fill: #161d2f; stroke: #334155; stroke-width: 1.5; rx: 8; }
+      .node-accent { fill: #161d2f; stroke: #38bdf8; stroke-width: 1.75; rx: 8; }
+      .node-purple { fill: #161d2f; stroke: #8b5cf6; stroke-width: 1.5; rx: 8; }
+      .node-orange { fill: #161d2f; stroke: #f97316; stroke-width: 1.5; rx: 8; }
+      .title { fill: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; }
+      .sub { fill: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+      .edge { fill: none; stroke: #475569; stroke-width: 1.75; marker-end: url(#arrow); }
+      .edge-ble { fill: none; stroke: #38bdf8; stroke-width: 2; stroke-dasharray: 6 4; marker-end: url(#arrow-ble); }
+      .edge-label { fill: #38bdf8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-ble" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="380" rx="14"/>
+
+  <!-- Zone 1: Hardware Peripheral -->
+  <rect class="zone" x="24" y="24" width="440" height="332"/>
+  <text class="zone-label" x="42" y="48">Tone Hardware Peripheral (ESP32 / ToneOS)</text>
+
+  <rect class="node" x="44" y="72" width="180" height="64"/>
+  <text class="title" x="134" y="99" text-anchor="middle">2-Axis Joystick + Switch</text>
+  <text class="sub" x="134" y="119" text-anchor="middle">ADC1 X/Y + Pull-up SW</text>
+
+  <rect class="node-accent" x="44" y="168" width="180" height="68"/>
+  <text class="title" x="134" y="197" text-anchor="middle">ToneController Engine</text>
+  <text class="sub" x="134" y="217" text-anchor="middle">atan2() · Deadzone · Modes</text>
+
+  <rect class="node-purple" x="260" y="72" width="184" height="64"/>
+  <text class="title" x="352" y="99" text-anchor="middle">WS2812B NeoPixel Arc</text>
+  <text class="sub" x="352" y="119" text-anchor="middle">11–13 RGB LEDs (270°)</text>
+
+  <rect class="node-accent" x="260" y="168" width="184" height="68"/>
+  <text class="title" x="352" y="197" text-anchor="middle">BLE GATT Server</text>
+  <text class="sub" x="352" y="217" text-anchor="middle">"Tone Equalizer"</text>
+
+  <rect class="node" x="44" y="268" width="400" height="64"/>
+  <text class="title" x="244" y="295" text-anchor="middle">Mode Profiles &amp; Optical State</text>
+  <text class="sub" x="244" y="315" text-anchor="middle">Volume (#FFFDF0) · Bass (#8B5CF6) · Treble (#F97316)</text>
+
+  <!-- Hardware Edges -->
+  <path class="edge" d="M 134 136 L 134 166"/>
+  <path class="edge" d="M 224 202 L 258 202"/>
+  <path class="edge" d="M 180 168 L 280 138"/>
+  <path class="edge" d="M 134 236 L 134 266"/>
+
+  <!-- BLE Link -->
+  <path class="edge-ble" d="M 444 202 L 542 202"/>
+  <text class="edge-label" x="493" y="190" text-anchor="middle">BLE 5.1</text>
+  <text class="sub" x="493" y="220" text-anchor="middle">Notify / Write</text>
+
+  <!-- Zone 2: Desktop Host -->
+  <rect class="zone" x="524" y="24" width="412" height="332"/>
+  <text class="zone-label" x="542" y="48">Desktop Host (ToneTerminal)</text>
+
+  <rect class="node-accent" x="544" y="168" width="176" height="68"/>
+  <text class="title" x="632" y="197" text-anchor="middle">ToneTerminal Client</text>
+  <text class="sub" x="632" y="217" text-anchor="middle">Python 3.10+ · Bleak</text>
+
+  <rect class="node" x="752" y="92" width="164" height="68"/>
+  <text class="title" x="834" y="121" text-anchor="middle">macOS (Darwin)</text>
+  <text class="sub" x="834" y="141" text-anchor="middle">osascript CoreAudio</text>
+
+  <rect class="node-orange" x="752" y="244" width="164" height="68"/>
+  <text class="title" x="834" y="273" text-anchor="middle">Windows (NT)</text>
+  <text class="sub" x="834" y="293" text-anchor="middle">pycaw AudioEndpoint</text>
+
+  <!-- Host Edges -->
+  <path class="edge" d="M 720 184 L 750 132"/>
+  <path class="edge" d="M 720 220 L 750 272"/>
+</svg>

@@ -20,21 +20,7 @@ Welcome to the technical and industrial design documentation for **Tone**, a tac
 
 Tone bridges physical haptics with digital sound processing:
 
-```mermaid
-flowchart LR
-    subgraph Physical["Tone Controller (ESP32 Firmware)"]
-        J["2-Axis Joystick + Switch"] --> TC["ToneController Engine"]
-        TC --> LED["WS2812B NeoPixel Arc (11 LEDs)"]
-        TC --> BLE["BLE GATT Server (Tone Equalizer)"]
-    end
-
-    subgraph Host["Desktop Host (ToneTerminal)"]
-        BLE -.->|Bluetooth 5.1 Notify/Write| BT["Bleak BLE Client"]
-        BT --> OS{"Operating System"}
-        OS -->|"Darwin"| MAC["macOS Volume (osascript)"]
-        OS -->|"Windows NT"| WIN["Windows Audio (pycaw)"]
-    end
-```
+![Tone System Architecture](assets/diagrams/system-architecture.svg)
 
 ---
 

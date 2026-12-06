@@ -51,21 +51,7 @@ The system consists of two primary subsystems:
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-    subgraph Hardware["Tone Hardware Peripheral"]
-        J["Analog 2-Axis Joystick + Switch"] --> TC["ToneController Engine"]
-        TC --> LED["WS2812B NeoPixel Ring (11 LEDs)"]
-        TC --> BLE["ESP32 BLE GATT Server ('Tone Equalizer')"]
-    end
-
-    subgraph Host["Desktop Computer"]
-        BLE -.->|BLE 5.1 Notify / Write| TT["ToneTerminal (Bleak Client)"]
-        TT --> OS{"Host Operating System"}
-        OS -->|"macOS (Darwin)"| MAC["osascript CoreAudio"]
-        OS -->|"Windows (NT)"| WIN["pycaw Audio Endpoint"]
-    end
-```
+![Tone System Architecture](assets/diagrams/system-architecture.svg)
 
 ---
 

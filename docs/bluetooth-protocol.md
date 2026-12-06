@@ -18,25 +18,7 @@ Tone acts as a BLE GATT Server advertising under the local device name **`Tone E
 
 ## Connection Sequence & Handshake
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant D as Tone Device (ESP32)
-    participant H as Host Computer (ToneTerminal)
-
-    D->>D: Start BLE Advertising ("Tone Equalizer")
-    H->>D: Scan and Connect via BleakClient
-    D-->>H: Connection Established
-    H->>H: Read Current OS Volume Level (e.g. 64)
-    H->>D: GATT Write Characteristic ("vol:64")
-    D->>D: Set Initial Mode Value (Volume = 64) & Update LEDs
-    H->>D: Write CCCD (Enable Notifications)
-    Note over D,H: Bidirectional Session Active
-    loop User Rotates Hardware Controller
-        D->>H: GATT Notify '{"mode": "Volume", "value": "75"}'
-        H->>H: Apply Volume Change to OS Mixer
-    end
-```
+![Tone BLE Handshake and Telemetry Sequence](assets/diagrams/ble-handshake-sequence.svg)
 
 ---
 
