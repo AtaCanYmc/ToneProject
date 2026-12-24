@@ -9,6 +9,9 @@ dist/
 *.bin
 *.hex
 
+# Documentation site output
+_site/
+
 # PlatformIO build artifacts
 .pio/
 .pioenvs/

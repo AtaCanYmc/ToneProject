@@ -1,74 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" width="860" height="470" role="img" aria-labelledby="stack-title stack-desc">
-  <title id="stack-title">Tone Hardware Layer Stack</title>
-  <desc id="stack-desc">Seven-layer physical assembly stackup of Tone from the top elliptical aluminum saddle down to the 205 mm anti-slip base plate.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 504" width="860" height="504" role="img" aria-labelledby="stack-title stack-desc">
+  <title id="stack-title">Tone hardware layers</title>
+  <desc id="stack-desc">From top to bottom: control saddle, center sphere, joystick module, upper housing, light diffuser, LED ring, and base with ESP32 board and USB-C socket.</desc>
   <defs>
     <style>
-      .bg { fill: #080a0f; }
-      .layer { fill: #121826; stroke: #293548; stroke-width: 1.5; rx: 8; }
-      .layer-hi { fill: #161d2f; stroke: #38bdf8; stroke-width: 1.5; rx: 8; }
-      .num { fill: #38bdf8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; }
-      .name { fill: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13.5px; font-weight: 600; }
-      .spec { fill: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
-      .dim-pill { fill: #0f172a; stroke: #334155; stroke-width: 1; rx: 12; }
-      .dim-txt { fill: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; }
+      text { font-family:'Avenir Next',Avenir,Montserrat,'Segoe UI',sans-serif; fill: #1c1c1c; font-size: 15px; }
+      .n { font-weight: 600; font-size: 17px; }
+      .s { fill: #4a4a4a; }
+      .c { font-family: ui-monospace,Menlo,Consolas,monospace; font-size: 13px; fill: #4a4a4a; }
+      .w, .w tspan { fill: #fff; }
+      .ws { fill: #cfcfcf; }
+      .l { fill: none; stroke: #1c1c1c; stroke-width: 1.75; }
     </style>
+    <marker id="stack-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="#1c1c1c" stroke-width="1.75"/></marker>
   </defs>
-
-  <rect class="bg" width="860" height="470" rx="14"/>
-
-  <!-- Layer 1 -->
-  <rect class="layer-hi" x="28" y="24" width="804" height="50"/>
-  <text class="num" x="48" y="54">01</text>
-  <text class="name" x="86" y="47">Elliptical Tactile Control Saddle</text>
-  <text class="spec" x="86" y="64">Anodized / polished aluminum top dish · 3.00 mm wall</text>
-  <rect class="dim-pill" x="692" y="37" width="124" height="24"/>
-  <text class="dim-txt" x="754" y="53" text-anchor="middle">82.00 mm span</text>
-
-  <!-- Layer 2 -->
-  <rect class="layer" x="28" y="84" width="804" height="50"/>
-  <text class="num" x="48" y="114">02</text>
-  <text class="name" x="86" y="107">Rotation Center Sphere &amp; Bushing</text>
-  <text class="spec" x="86" y="124">Spherical pivot collar supporting tilt and rotational travel</text>
-  <rect class="dim-pill" x="692" y="97" width="124" height="24"/>
-  <text class="dim-txt" x="754" y="113" text-anchor="middle">16.80 mm neck</text>
-
-  <!-- Layer 3 -->
-  <rect class="layer" x="28" y="144" width="804" height="50"/>
-  <text class="num" x="48" y="174">03</text>
-  <text class="name" x="86" y="167">2-Axis Analog Thumbstick Assembly</text>
-  <text class="spec" x="86" y="184">Dual 10k potentiometers + integrated tactile push-to-click switch</text>
-  <rect class="dim-pill" x="692" y="157" width="124" height="24"/>
-  <text class="dim-txt" x="754" y="173" text-anchor="middle">12-bit ADC1</text>
-
-  <!-- Layer 4 -->
-  <rect class="layer-hi" x="28" y="204" width="804" height="50"/>
-  <text class="num" x="48" y="234">04</text>
-  <text class="name" x="86" y="227">Frosted Polycarbonate Light Diffuser</text>
-  <text class="spec" x="86" y="244">Hidden-until-lit optical perimeter ring softening LED point sources</text>
-  <rect class="dim-pill" x="692" y="217" width="124" height="24"/>
-  <text class="dim-txt" x="754" y="233" text-anchor="middle">19.30 mm tier</text>
-
-  <!-- Layer 5 -->
-  <rect class="layer" x="28" y="264" width="804" height="50"/>
-  <text class="num" x="48" y="294">05</text>
-  <text class="name" x="86" y="287">WS2812B NeoPixel Ring</text>
-  <text class="spec" x="86" y="304">11–13 individually addressable RGB LEDs · 270° active arc</text>
-  <rect class="dim-pill" x="692" y="277" width="124" height="24"/>
-  <text class="dim-txt" x="754" y="293" text-anchor="middle">5V / NRZ DIN</text>
-
-  <!-- Layer 6 -->
-  <rect class="layer" x="28" y="324" width="804" height="50"/>
-  <text class="num" x="48" y="354">06</text>
-  <text class="name" x="86" y="347">Main PCB &amp; Power Management</text>
-  <text class="spec" x="86" y="364">ESP32 / ESP32-C3 SoC + USB-C 5V/2A charging cutout (11.50 × 3.50 mm)</text>
-  <rect class="dim-pill" x="692" y="337" width="124" height="24"/>
-  <text class="dim-txt" x="754" y="353" text-anchor="middle">144.00 mm bay</text>
-
-  <!-- Layer 7 -->
-  <rect class="layer" x="28" y="384" width="804" height="50"/>
-  <text class="num" x="48" y="414">07</text>
-  <text class="name" x="86" y="407">Bottom Housing &amp; Anti-Slip Base Plate</text>
-  <text class="spec" x="86" y="424">Weighted 320 g chassis with high-friction silicone base pad</text>
-  <rect class="dim-pill" x="692" y="397" width="124" height="24"/>
-  <text class="dim-txt" x="754" y="413" text-anchor="middle">Ø 205.00 mm</text>
+  <rect width="860" height="504" fill="#dfdfdf"/>
+  <g transform="translate(190 52)"><path d="M-90-16C-50 14 50 14 90-16 96 6 74 20 50 20H-50C-74 20-96 6-90-16Z" fill="#2b2b2b"/></g>
+  <path d="M346 52H396" stroke="#8f8f8f" stroke-width="1.25"/>
+  <text class="n" x="412" y="49">Control saddle</text>
+  <text class="s" x="412" y="70">Curved surface for the hand, 136 mm on its longest side</text>
+  <g transform="translate(190 118)"><path d="M-38-16H38C48-4 48 6 38 16H-38C-48 6-48-4-38-16Z" fill="#1c1c1c"/></g>
+  <path d="M346 118H396" stroke="#8f8f8f" stroke-width="1.25"/>
+  <text class="n" x="412" y="115">Center sphere</text>
+  <text class="s" x="412" y="136">Carries the saddle over the joystick shaft</text>
+  <g transform="translate(190 184)"><path d="M-5-20H5V2H26V18H-26V2H-5Z" fill="#4a4a4a"/></g>
+  <path d="M346 184H396" stroke="#8f8f8f" stroke-width="1.25"/>
+  <text class="n" x="412" y="181">Joystick module</text>
+  <text class="s" x="412" y="202">Two analog axes and a press switch</text>
+  <g transform="translate(190 250)"><path d="M-88-14H88L114 8C116 14 112 18 106 18H-106C-112 18-116 14-114 8Z" fill="#6f6d69"/><ellipse cx="60" cy="2" rx="9" ry="7" fill="none" stroke="#fff" stroke-width="2"/></g>
+  <path d="M346 250H396" stroke="#8f8f8f" stroke-width="1.25"/>
+  <text class="n" x="412" y="247">Upper housing</text>
+  <text class="s" x="412" y="268">Holds the power button, 176.50 mm across in top view</text>
+  <g transform="translate(190 316)"><path d="M-100-10H100L122 12H-122Z" fill="#fff" stroke="#a9a9a9"/></g>
+  <path d="M346 316H396" stroke="#8f8f8f" stroke-width="1.25"/>
+  <text class="n" x="412" y="313">Light diffuser</text>
+  <text class="s" x="412" y="334">Translucent layer that softens the LEDs</text>
+  <g transform="translate(190 382)"><path d="M-110 0H110" stroke="#a9a9a9" stroke-width="16" stroke-linecap="round"/><circle cx="-102" cy="0" r="5" fill="#fff"/><circle cx="-85" cy="0" r="5" fill="#fff"/><circle cx="-68" cy="0" r="5" fill="#fff"/><circle cx="-51" cy="0" r="5" fill="#fff"/><circle cx="-34" cy="0" r="5" fill="#fff"/><circle cx="-17" cy="0" r="5" fill="#fff"/><circle cx="0" cy="0" r="5" fill="#fff"/><circle cx="17" cy="0" r="5" fill="#fff"/><circle cx="34" cy="0" r="5" fill="#fff"/><circle cx="51" cy="0" r="5" fill="#fff"/><circle cx="68" cy="0" r="5" fill="#fff"/><circle cx="85" cy="0" r="5" fill="#fff"/><circle cx="102" cy="0" r="5" fill="#fff"/></g>
+  <path d="M346 382H396" stroke="#8f8f8f" stroke-width="1.25"/>
+  <text class="n" x="412" y="379">LED ring</text>
+  <text class="s" x="412" y="400">WS2812B, 13 LEDs (DevKit) or 11 (ESP32-C3)</text>
+  <g transform="translate(190 448)"><path d="M-112-18H112L136 6C138 12 134 14 130 14H94V22H-94V14H-130C-134 14-138 12-136 6Z" fill="#8d8d8d"/></g>
+  <path d="M346 448H396" stroke="#8f8f8f" stroke-width="1.25"/>
+  <text class="n" x="412" y="445">Base</text>
+  <text class="s" x="412" y="466">ESP32 board and USB-C socket, 205 mm across</text>
 </svg>

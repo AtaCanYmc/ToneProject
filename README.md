@@ -1,213 +1,128 @@
 <div align="center">
 
-<img src="assets/tone-logo.svg" width="240" height="240" alt="Tone Tactile Sound Controller Logo" />
+<img src="assets/renders/tone-hero-desktop.jpg" width="100%" alt="Tone on a desk beside a laptop: a silver saddle-shaped control on a stepped metal base, lit by a white LED ring" />
 
-# Tone
+<h3>A desktop sound controller you turn by hand</h3>
 
-**Tactile Desktop Equalizer and Audio Controller**
+[Website and simulator](https://atacanymc.com.tr/ToneProject/) &nbsp;|&nbsp; [Documentation](docs/index.md) &nbsp;|&nbsp; [Build one](#quick-start) &nbsp;|&nbsp; [Technical drawing](assets/pdf/tone-technical-design.pdf)
 
 [![CI](https://github.com/AtaCanYmc/ToneProject/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/ToneProject/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Platform](https://img.shields.io/badge/Platform-ESP32%20%7C%20macOS%20%7C%20Windows-blue)](docs/hardware-architecture.md)
-[![C++](https://img.shields.io/badge/C%2B%2B-14-00599C?logo=c%2B%2B)](libs/ToneOS)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python)](libs/ToneTerminal)
-[![Docs](https://img.shields.io/badge/Docs-Architecture%20%26%20Guide-green)](docs/)
-
-<br />
-
-<img src="assets/renders/tone-hero-desktop.jpg" width="100%" alt="Tone Tactile Sound Controller Desktop Setup" />
+[![License: MIT](https://img.shields.io/badge/license-MIT-2b2b2b.svg)](LICENSE)
 
 </div>
 
----
+Tone is an ESP32 device and a small Python client. Turn the saddle to set a level. Press it to switch between volume, bass and treble. A ring of LEDs shows the level in the color of the active mode, and the client applies volume changes to macOS or Windows over Bluetooth Low Energy.
 
-## Table of Contents
+[Sezin Sözden](https://www.ffadgrad.ieu.edu.tr/id-projects/sezin-sozden) designed Tone as an industrial design graduation project at İzmir University of Economics. [Ata Can Yaymacı](https://github.com/AtaCanYmc) wrote the firmware and the desktop client.
 
-- [Overview](#overview)
-- [System Architecture](#system-architecture)
-- [Hardware Pinout & Electronics](#hardware-pinout--electronics)
-- [Interaction Modes & LED Feedback](#interaction-modes--led-feedback)
-- [Repository Structure](#repository-structure)
-- [Quick Start](#quick-start)
-  - [1. Firmware Setup (ToneOS)](#1-firmware-setup-toneos)
-  - [2. Desktop Companion (ToneTerminal)](#2-desktop-companion-toneterminal)
-- [Bluetooth Low Energy Protocol](#bluetooth-low-energy-protocol)
-- [Documentation Index](#documentation-index)
-- [Credits & License](#credits--license)
+## Contents
 
----
+- [Project status](#project-status)
+- [How it works](#how-it-works)
+- [Quick start](#quick-start)
+- [Wiring](#wiring)
+- [Repository layout](#repository-layout)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Credits](#credits)
+- [License](#license)
 
-## Overview
+## Project status
 
-**Tone** is a tactile desktop sound controller that bridges physical haptics with digital audio control. Rather than relying on flat onscreen sliders, Tone translates rotational and tap gestures on an elliptical surface into fluid sound adjustments and real-time optical LED feedback.
+Tone is a working prototype. The design documents describe the complete product, and the code covers part of it.
 
-> The physical form factor, tactile interaction language, and industrial design of Tone were created by industrial designer **Sezin Sözden** ([sezinsozden@gmail.com](mailto:sezinsozden@gmail.com)) as a graduation project.
+| Capability | State |
+| :--- | :--- |
+| Turn to set a level, press to change mode | Works |
+| LED ring shows level and mode color | Works |
+| Volume control on macOS and Windows | Works |
+| Bass and treble | Sent by the device and logged by the client. Not applied to the audio output. |
+| Ring starts at the computer's current volume | The client sends the value. The firmware does not read it yet. |
+| Reconnect after a dropped connection | Not implemented. Reset the board, then restart the client. |
+| Power button, battery, mobile app, custom colors | Design only |
 
-The system consists of two primary subsystems:
-1. **ToneOS (`libs/ToneOS`)**: C++ embedded firmware running on an ESP32 microcontroller, reading analog joystick coordinates, driving a 270-degree WS2812B NeoPixel optical diffuser arc, and advertising as a Bluetooth Low Energy (BLE) GATT server.
-2. **ToneTerminal (`libs/ToneTerminal`)**: Cross-platform Python desktop bridge running on macOS and Windows, pairing automatically with the controller to synchronize and adjust system audio levels in real time.
+## How it works
 
----
+![Joystick input goes to ToneOS on the ESP32, which lights the LED ring and notifies ToneTerminal over Bluetooth Low Energy. ToneTerminal sets the system volume on macOS or Windows.](assets/diagrams/system-architecture.svg)
 
-## System Architecture
+| Mode | LED color | Range | Effect on the computer |
+| :--- | :--- | :---: | :--- |
+| Volume | White, `rgb(255, 255, 180)` | 0 to 100 | Sets the system output volume |
+| Bass | Purple, `rgb(138, 43, 226)` | 0 to 100 | Logged only |
+| Treble | Orange, `rgb(255, 130, 20)` | 0 to 100 | Logged only |
 
-![Tone System Architecture](assets/diagrams/system-architecture.svg)
+## Quick start
 
----
+You need an ESP32 DevKit or ESP32-C3 board, a two-axis analog joystick with a push switch, a WS2812B LED ring, [PlatformIO](https://platformio.org/) and Python 3.10 or newer.
 
-## Hardware Pinout & Electronics
-
-The firmware supports both compact ESP32-C3 boards and ESP32-WROOM development modules:
-
-| Signal / Function | ESP32 Pin (Default) | Alternate DevKit Pin | Hardware Connection | Description |
-| :--- | :---: | :---: | :--- | :--- |
-| **Joystick X-Axis** | `GPIO 3` | `GPIO 34` | Thumbstick Potentiometer X | 12-bit ADC analog position reading |
-| **Joystick Y-Axis** | `GPIO 4` | `GPIO 35` | Thumbstick Potentiometer Y | 12-bit ADC analog position reading |
-| **Tactile Push Switch** | `GPIO 5` | `GPIO 25` | Thumbstick Center Button | Digital input (pull-up active) |
-| **NeoPixel Data (`DIN`)** | `GPIO 10` | `GPIO 13` | WS2812B LED Ring | Single-wire NRZ timing signal |
-| **Power Input** | USB-C (5V) | USB-C (5V) | Charging & Logic Rail | 5V / 2A external or battery powered |
-
----
-
-## Interaction Modes & LED Feedback
-
-Tapping down on the controller cycles between three independent audio parameters. The integrated NeoPixel arc shifts color and illuminates proportionally ($0\% - 100\%$):
-
-| Mode Index | Parameter | LED Feedback Color | Frequency Target | Description |
-| :---: | :--- | :--- | :--- | :--- |
-| **0** | **Volume** | Warm White (`#FFFDF0`) | Master Gain | Controls master OS audio level. |
-| **1** | **Bass** | Deep Purple (`#8B5CF6`) | $32\text{ Hz} - 250\text{ Hz}$ | Equalization for low-end punch and kick drums. |
-| **2** | **Treble** | Vibrant Orange (`#F97316`) | $4\text{ kHz} - 16\text{ kHz}$ | Equalization for acoustic clarity and vocal air. |
-
----
-
-## Repository Structure
-
-```text
-ToneProject/
-├── assets/
-│   ├── tone-logo.svg           # High-resolution vector brand mark
-│   ├── tone-logo.png           # 800x800 rasterized square logo
-│   ├── tone-technical-drawing.png # 1600x1129 Sheet DM-495 orthographic CAD drawing
-│   ├── renders/                # High-resolution 3D renders from graduation catalog
-│   │   ├── tone-hero-desktop.jpg
-│   │   ├── tone-modes-press.jpg
-│   │   ├── tone-slide-rotate.jpg
-│   │   ├── tone-app-ringbutton.jpg
-│   │   ├── tone-dual-led-variants.jpg
-│   │   ├── designer-sezin-sozden.jpg
-│   │   └── developer-atacan-yaymaci.jpg
-│   └── pdf/                    # Source graduation project artifacts
-│       ├── tone-technical-design.pdf # Sheet DM-495 engineering drawing (Scale 1:1)
-│       ├── tone-user-manual.pdf
-│       ├── tone-booklet.pdf
-│       ├── tone-project-folder.pdf
-│       └── tone-board.pdf
-├── docs/                       # Technical and design documentation
-│   ├── index.html              # Bespoke interactive web simulator & docs portal
-│   ├── style.css               # Tone dark studio design system
-│   ├── app.js                  # Interactive hardware simulator engine
-│   ├── index.md                # Documentation portal markdown
-│   ├── design-philosophy.md    # 5N1K research and design background
-│   ├── hardware-architecture.md# Exploded assembly, CAD specs and pinouts
-│   ├── interaction-and-modes.md# Gesture mechanics and LED logic
-│   ├── bluetooth-protocol.md   # BLE GATT architecture & packet format
-│   └── user-manual.md          # Complete operation and cleaning guide
-├── libs/
-│   ├── ToneOS/                 # ESP32 C++ firmware (PlatformIO)
-│   │   ├── platformio.ini      # Dual ESP32 & ESP32-C3 build environments
-│   │   ├── include/            # C++ headers (ToneController, Bluetooth, etc.)
-│   │   └── src/                # Implementation & main.cpp entry point
-│   └── ToneTerminal/           # Python desktop companion client
-│       ├── main.py             # Discovery loop and client runtime
-│       ├── bluetooth_utils.py  # Bleak GATT client and notification handler
-│       ├── utils.py            # macOS and Windows system audio bindings
-│       ├── requirements.txt    # Platform-aware Python dependencies
-│       ├── tests/              # 13 unit tests for volume and BLE parsing
-│       └── .env.example        # Environment variable template
-├── Makefile                    # Automation commands for build, test, docs & clean
-└── README.md
-```
-
----
-
-## Quick Start
-
-### 1. Firmware Setup (ToneOS with PlatformIO)
-
-Compile and flash the firmware using [PlatformIO](https://platformio.org/):
+**1. Flash the firmware.** Wire the parts as shown in [Wiring](#wiring), connect the board over USB, then run the command for your board from the repository root:
 
 ```bash
-# Navigate to the firmware directory
-cd libs/ToneOS
-
-# Build for default target (ESP32 DevKit)
-pio run
-
-# Build for ESP32-C3
-pio run -e esp32-c3-devkitm-1
-
-# Upload to connected board
-pio run --target upload
-
-# Open serial monitor
-pio device monitor -b 115200
+make firmware-upload      # ESP32 DevKit (WROOM-32)
+make firmware-upload-c3   # ESP32-C3
 ```
 
-### 2. Desktop Companion (ToneTerminal)
+Leave the joystick centered while the board starts. ToneOS uses that position as the origin.
 
-Run the Python companion client on your computer:
+**2. Start the desktop client.**
 
 ```bash
-# 1. Navigate to the client directory
 cd libs/ToneTerminal
-
-# 2. Create and activate a virtual environment
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# 3. Install dependencies
+source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-
-# 4. Optional: Configure custom device parameters
-cp .env.example .env
-
-# 5. Launch ToneTerminal
 python3 main.py
 ```
 
-ToneTerminal will automatically scan for `Tone Equalizer`, establish the BLE GATT link, read your current system volume, and synchronize the controller.
+The client scans for `Tone Equalizer`, connects, and logs each change. macOS asks for Bluetooth permission the first time.
 
----
+Run `make help` to list every build, test and documentation command.
 
-## Bluetooth Low Energy Protocol
+## Wiring
 
-| Parameter | Value |
+| Signal | ESP32 DevKit (default) | ESP32-C3 | Connects to |
+| :--- | :---: | :---: | :--- |
+| Joystick X | `GPIO 34` | `GPIO 3` | X potentiometer |
+| Joystick Y | `GPIO 35` | `GPIO 4` | Y potentiometer |
+| Press switch | `GPIO 25` | `GPIO 5` | Joystick switch, active low |
+| LED data | `GPIO 13` | `GPIO 10` | WS2812B `DIN` |
+| LED count | 13 | 11 | Set by `NUMPIXELS` |
+
+The pins are defined at the top of [`main.cpp`](libs/ToneOS/src/main.cpp). ESP32 inputs are not 5 V tolerant, so power the joystick from 3.3 V.
+
+## Repository layout
+
+```text
+ToneProject/
+├── libs/
+│   ├── ToneOS/          ESP32 firmware in C++ (PlatformIO)
+│   └── ToneTerminal/    Desktop client in Python, with unit tests
+├── docs/                Guides in Markdown, also published on the website
+├── site/                Website source and build script
+├── assets/              Renders, diagrams, logo and design PDFs
+└── Makefile             Build, test and preview commands
+```
+
+## Documentation
+
+| Guide | Read it to |
 | :--- | :--- |
-| **Device Name** | `Tone Equalizer` |
-| **GATT Service UUID** | `12345678-1234-1234-1234-1234567890ab` |
-| **Characteristic UUID** | `abcdefab-1234-1234-1234-abcdefabcdef` |
-| **Properties** | `READ`, `WRITE`, `NOTIFY` |
-| **Initial Sync Handshake** | Host writes `vol:<int>` (e.g. `vol:65`) |
-| **Event Notifications** | Device notifies UTF-8 JSON: `{"mode": "Volume", "value": "78"}` |
+| [User manual](docs/user-manual.md) | Set up, use, clean and troubleshoot Tone |
+| [Interaction and modes](docs/interaction-and-modes.md) | See how movement becomes a level and a light |
+| [Hardware](docs/hardware-architecture.md) | Check dimensions, parts and pin assignments |
+| [Bluetooth protocol](docs/bluetooth-protocol.md) | Write another client for the device |
+| [Design](docs/design-philosophy.md) | Learn why Tone looks and behaves as it does |
 
----
+## Contributing
 
-## Documentation Index
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the development setup, checks and commit format. The unfinished rows in [Project status](#project-status) are good places to start.
 
-Comprehensive engineering and design specifications are maintained in the [`docs/`](docs/) directory:
-- [Design Philosophy & 5N1K Research](docs/design-philosophy.md)
-- [Hardware Architecture & Pinouts](docs/hardware-architecture.md)
-- [Interaction Mechanics & Sound Modes](docs/interaction-and-modes.md)
-- [Bluetooth Protocol Specification](docs/bluetooth-protocol.md)
-- [User Manual & Maintenance Guide](docs/user-manual.md)
+## Credits
 
----
+**Industrial design, product concept and renders:** Sezin Sözden ([email](mailto:sezinsozden@gmail.com), [portfolio](https://sezinsozden.my.canva.site/portfolio), [graduation catalog](https://www.ffadgrad.ieu.edu.tr/id-projects/sezin-sozden)). Graduation project, 2025, Department of Industrial Design, Faculty of Fine Arts and Design, İzmir University of Economics. Advisors: Asst. Prof. Can Özcan, Lect. Özgür Deniz Çetin and Res. Asst. Anıl Dinç Demirbilek.
 
-## Credits & Academic Attribution
+**Firmware and software:** Ata Can Yaymacı ([GitHub](https://github.com/AtaCanYmc), [email](mailto:atacanymc@gmail.com)).
 
-- **Industrial Design & Product Concept**: **Sezin Sözden** ([sezinsozden@gmail.com](mailto:sezinsozden@gmail.com) · [Graduation Catalog](https://www.ffadgrad.ieu.edu.tr/id-projects/sezin-sozden) · [Portfolio](https://sezinsozden.my.canva.site/portfolio))
-  - *Graduation Project 2025* · **İzmir University of Economics** (Faculty of Fine Arts and Design, Department of Industrial Design)
-  - *Academic Advisors*: Asst. Prof. Can ÖZCAN, Lect. Özgür Deniz ÇETİN, Res. Asst. Anıl Dinç DEMİRBİLEK
-- **Software & Firmware Architecture**: **Ata Can Yaymacı** ([@AtaCanYmc](https://github.com/AtaCanYmc) · [atacanymc@gmail.com](mailto:atacanymc@gmail.com))
-- **Source Code License**: [MIT License](https://opensource.org/licenses/MIT) (c) 2026 AtaCanYmc
+## License
+
+The source code is available under the [MIT License](LICENSE). The industrial design, renders and PDFs in `assets/` are Sezin Sözden's work. Contact the designer before reusing them.

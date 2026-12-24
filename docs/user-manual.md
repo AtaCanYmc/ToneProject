@@ -1,67 +1,44 @@
-# Tone User Manual & Operation Guide
+# User manual
 
-Welcome to Tone, your tactile desktop audio controller. This guide covers setup, pairing, operation, maintenance, and troubleshooting.
+This manual covers the current prototype: a board running ToneOS and a computer running ToneTerminal. The designer's [product manual](../assets/pdf/tone-user-manual.pdf) describes the finished product, including features that are not built yet.
 
----
+## Set up
 
-## 1. Unboxing & Package Contents
+1. Flash ToneOS to the board. See the [ToneOS README](../libs/ToneOS/README.md).
+2. Connect Tone to USB power. Do not touch the saddle for the first second, because Tone is recording its center position.
+3. Wait for the ring to flash white. Tone is ready in volume mode, at level 0.
+4. Turn on Bluetooth on the computer. You do not need to pair Tone in the system settings.
+5. Install and start ToneTerminal. See the [ToneTerminal README](../libs/ToneTerminal/README.md).
+6. Wait for `Connected to Tone Equalizer` in the terminal.
 
-Carefully unpack the shipping carton and verify all contents:
-- 1x **Tone Audio Controller** (Model TNE-01)
-- 1x **USB-C Charging & Data Cable**
-- 1x **User Reference Card**
+The computer's volume stays as it is until you first turn the saddle.
 
----
+> [!WARNING]
+> The level follows the direction of the saddle, so one movement can jump to a high volume. Take headphones off, or start with a gentle movement near zero, until you know the positions.
 
-## 2. Initial Setup & Pairing
+## Use
 
-1. **Powering On**:
-   Press and hold the power button located on the base for 3 seconds until the optical LED ring illuminates.
-2. **Bluetooth Discovery**:
-   On your computer (macOS or Windows), ensure Bluetooth is enabled.
-3. **Run Companion Terminal**:
-   Launch `ToneTerminal` to establish automated pairing:
-   ```bash
-   cd libs/ToneTerminal
-   python3 main.py
-   ```
-4. **Connection Confirmation**:
-   The terminal will log `Connected to Tone Equalizer`. The LED ring will reflect your host system's current volume level.
+- **Set a level.** Lean the saddle and move it around the ring. More lit LEDs mean a higher level.
+- **Change mode.** Press the saddle and release it. The ring flashes in the color of the new mode: white for volume, purple for bass, orange for treble.
+- **Stop.** Press `Ctrl+C` in the terminal, then disconnect Tone from power.
 
----
+Bass and treble levels appear on the ring and in the terminal. They do not change the sound yet.
 
-## 3. Daily Operation
+## Clean
 
-- **Adjust Level**: Rotate the top tactile disk clockwise to increase the level ($0 - 100$) and counter-clockwise to decrease it.
-- **Switch Parameter**: Tap down on the central sphere to cycle through parameters:
-  - **White LED**: Volume
-  - **Purple LED**: Bass
-  - **Cyan LED**: Treble
-- **Power Off**: Hold the base power button for 3 seconds until the LEDs fade out.
+1. Disconnect the power.
+2. Wipe the saddle, housing and LED ring with a dry microfiber cloth.
 
----
+Do not use alcohol, bleach, abrasive cleaners or a wet cloth. Keep Tone away from liquids, direct sunlight and heat.
 
-## 4. Maintenance & Cleaning
+## Troubleshoot
 
-- Always power off Tone and disconnect any charging cables before cleaning.
-- Wipe the exterior aluminum and frosted diffuser gently using a dry, clean microfiber cloth.
-- **Do not** use chemical solvents, rubbing alcohol, bleach, or abrasive pads.
-- Keep the device away from liquids, high-humidity environments, and direct radiant heat.
-
----
-
-## 5. Troubleshooting Guide
-
-| Issue | Potential Cause | Remediation |
-| :--- | :--- | :--- |
-| **Device not discovered over Bluetooth** | Device is powered off or paired with another host | Hold power button for 3 seconds. Disconnect prior host. Verify Bluetooth permissions in terminal. |
-| **LED ring remains dark** | Battery discharged or sleep timeout active | Connect USB-C charger (5V / 2A). Tap the center stick to wake from low-power state. |
-| **Volume does not adjust on macOS** | Terminal lacks AppleScript execution permission | Grant Terminal or IDE permission in macOS **System Settings** $\rightarrow$ **Privacy & Security** $\rightarrow$ **Automation**. |
-| **Windows volume errors** | Audio device COM endpoint disconnected | Ensure playback device is active and speakers/headphones are detected as default endpoint. |
-
----
-
-## 6. Project Credits & Design Attribution
-
-- **Product Designer**: **Sezin Sözden** ([sezinsozden@gmail.com](mailto:sezinsozden@gmail.com) · [Portfolio](https://sezinsozden.my.canva.site/portfolio))
-- **Firmware & Software**: **Ata Can Yaymacı** ([@AtaCanYmc](https://github.com/AtaCanYmc))
+| Problem | What to do |
+| :--- | :--- |
+| ToneTerminal never finds the device | Reset the board. Close any other client that is connected to it. On macOS, allow your terminal application under System Settings, Privacy & Security, Bluetooth. |
+| ToneTerminal closed and will not reconnect | Reset the board, then start ToneTerminal again. Tone stops advertising after a disconnect. |
+| The level drifts or changes without a touch | Reset the board with the saddle centered and untouched. |
+| The ring stays dark | At level 0 no LEDs are lit, so turn the saddle first. If it is still dark, check the 5 V supply, ground and LED data pin. |
+| Turning works but the volume does not change | Press until the ring flashes white. The device may be in bass or treble mode. |
+| The volume does not change on Windows | Check that a default playback device is active, then restart ToneTerminal. |
+| Volume control does nothing on Linux | ToneTerminal only sets volume on macOS and Windows. |

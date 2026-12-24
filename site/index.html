@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tone, a desktop sound controller you turn by hand</title>
+  <meta name="description" content="Tone is an open-source ESP32 sound controller. Turn the saddle to set a level, press it to change mode, and read both from a ring of light.">
+  <link rel="canonical" href="{{base_url}}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{base_url}}">
+  <meta property="og:title" content="Tone, a desktop sound controller you turn by hand">
+  <meta property="og:description" content="Turn the saddle to set a level, press it to change mode, and read both from a ring of light.">
+  <meta property="og:image" content="{{base_url}}assets/renders/tone-hero-desktop.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#dfdfdf">
+  <link rel="icon" type="image/svg+xml" href="assets/tone-logo.svg">
+  <link rel="author" href="humans.txt">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+{{header}}
+<main id="main">
+
+  <section class="hero" id="simulator" data-mode="Volume">
+    <div class="hero-copy">
+      <h1>Sound you can put your hand on</h1>
+      <p class="lead">Tone is a desktop sound controller. Turn the saddle to set a level. Press it to switch between volume, bass and treble.</p>
+      <p class="actions"><a class="button" href="#build">Build one</a> <a href="docs.html">Read the docs</a></p>
+    </div>
+
+    <div class="device">
+      <svg class="ring" viewBox="0 0 600 560" role="slider" tabindex="0" aria-label="Volume level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65">
+        <defs>
+          <linearGradient id="track" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9b9b9"/><stop offset=".5" stop-color="#9c9c9c"/><stop offset="1" stop-color="#b4b4b4"/></linearGradient>
+        </defs>
+        <path class="ring-focus" d="M109.080 480.920A270 270 0 1 1 490.920 480.920"/>
+        <path class="ring-track" d="M109.080 480.920A270 270 0 1 1 490.920 480.920"/>
+        <path class="ring-color" d="M109.080 480.920A270 270 0 1 1 490.920 480.920"/>
+        <g class="leds"></g>
+      </svg>
+      <button class="saddle" type="button">
+        <img src="img/tone-hero.webp" width="1300" height="1200" alt="" fetchpriority="high" draggable="false">
+        <span class="visually-hidden">Press the saddle to change mode</span>
+      </button>
+      <p class="reading" aria-hidden="true"><span class="reading-value">65</span><span class="reading-mode">Volume</span></p>
+    </div>
+
+    <div class="packet">
+      <p class="hint">Drag around the ring to turn. Click the device to press.</p>
+      <p class="packet-label">Last Bluetooth message</p>
+      <pre tabindex="0"><code class="packet-body">{"mode": "Volume", "value": "65", "r": "255", "g": "255", "b": "180"}</code></pre>
+      <p class="visually-hidden" role="status"></p>
+    </div>
+  </section>
+
+  <section class="gestures" aria-labelledby="gestures-title">
+    <h2 id="gestures-title">Two gestures, nothing to look up</h2>
+    <figure>
+      <div class="crop turn"><img src="assets/renders/tone-slide-rotate.jpg" width="2000" height="1414" loading="lazy" alt="A hand resting on the saddle, leaning it to one side"></div>
+      <figcaption><h3>Turn to set the level</h3><p>The saddle sits on a joystick. Lean it toward a point on the ring and the level goes there. Let go and it stays.</p></figcaption>
+    </figure>
+    <figure>
+      <div class="crop press"><img src="assets/renders/tone-modes-press.jpg" width="2000" height="1414" loading="lazy" alt="A hand pressing down on the center of the saddle"></div>
+      <figcaption><h3>Press to change the mode</h3><p>The ring flashes white for volume, purple for bass or orange for treble. Each mode remembers its own level while the power is on.</p></figcaption>
+    </figure>
+  </section>
+
+  <section class="system" aria-labelledby="system-title">
+    <div class="section-head">
+      <h2 id="system-title">From your hand to the system volume</h2>
+      <p>An ESP32 reads the joystick and sends each change over Bluetooth Low Energy. A Python client on your computer sets the volume. Your audio never passes through the device.</p>
+    </div>
+    <div class="diagram" tabindex="0" role="region" aria-label="System diagram"><img src="assets/diagrams/system-architecture.svg" width="1000" height="384" loading="lazy" alt="Joystick input goes to ToneOS on the ESP32, which lights the LED ring and notifies ToneTerminal over Bluetooth Low Energy. ToneTerminal sets the system volume on macOS or Windows."></div>
+    <div class="status">
+      <div>
+        <h3>Works today</h3>
+        <ul>
+          <li>Turning, pressing and the LED ring</li>
+          <li>System volume on macOS and Windows</li>
+          <li>ESP32 DevKit and ESP32-C3 boards</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Not finished</h3>
+        <ul>
+          <li>Bass and treble reach the computer but do not change the sound</li>
+          <li>The ring does not start at the computer's current volume</li>
+          <li>Reconnecting needs a board reset</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Design only</h3>
+        <ul>
+          <li>Mobile app and custom colors</li>
+          <li>Power button</li>
+          <li>Finished aluminum body</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="drawing" aria-labelledby="drawing-title">
+    <div class="section-head">
+      <h2 id="drawing-title">Drawn to the millimeter</h2>
+      <p>Sheet DM-495 gives the top, front and side views and a section through the joystick. The base is 205 mm across and the saddle is 136 mm on its longest side.</p>
+      <p><a href="assets/pdf/tone-technical-design.pdf">Open the drawing (PDF, 1.2 MB)</a><br><a href="hardware-architecture.html#dimensions">See every dimension</a></p>
+    </div>
+    <a class="sheet" href="assets/tone-technical-drawing.png" aria-label="View the technical drawing at full size"><img src="assets/tone-technical-drawing.png" width="1600" height="1129" loading="lazy" alt="Technical drawing of Tone with top, front and side views, a perspective view and section A-A'"></a>
+  </section>
+
+  <section class="build" id="build" aria-labelledby="build-title">
+    <div class="section-head">
+      <h2 id="build-title">Build one</h2>
+      <p>You need an ESP32 board, an analog joystick with a press switch, a WS2812B LED ring, <a href="https://platformio.org/">PlatformIO</a> and Python 3.10 or newer.</p>
+      <fieldset class="boards">
+        <legend>Your board</legend>
+        <label><input type="radio" name="board" value="devkit" checked> <span>ESP32 DevKit</span></label>
+        <label><input type="radio" name="board" value="c3"> <span>ESP32-C3</span></label>
+      </fieldset>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>Wire the parts</h3>
+        <table>
+          <thead><tr><th scope="col">Signal</th><th scope="col">Pin</th></tr></thead>
+          <tbody>
+            <tr><td>Joystick X</td><td data-devkit="GPIO 34" data-c3="GPIO 3">GPIO 34</td></tr>
+            <tr><td>Joystick Y</td><td data-devkit="GPIO 35" data-c3="GPIO 4">GPIO 35</td></tr>
+            <tr><td>Press switch</td><td data-devkit="GPIO 25" data-c3="GPIO 5">GPIO 25</td></tr>
+            <tr><td>LED data</td><td data-devkit="GPIO 13" data-c3="GPIO 10">GPIO 13</td></tr>
+            <tr><td>LEDs in the ring</td><td data-devkit="13" data-c3="11">13</td></tr>
+          </tbody>
+        </table>
+        <p>Power the joystick from 3.3 V. ESP32 inputs are not 5 V tolerant.</p>
+      </li>
+      <li>
+        <h3>Flash the firmware</h3>
+        <pre tabindex="0"><code>git clone https://github.com/AtaCanYmc/ToneProject.git
+cd ToneProject
+<span data-devkit="make firmware-upload" data-c3="make firmware-upload-c3">make firmware-upload</span></code></pre>
+        <p>Leave the joystick centered while the board starts.</p>
+      </li>
+      <li>
+        <h3>Start the client</h3>
+        <pre tabindex="0"><code>cd libs/ToneTerminal
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python3 main.py</code></pre>
+        <p>On Windows, activate with <code>venv\Scripts\activate</code>.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="library" aria-labelledby="library-title">
+    <h2 id="library-title">Read more</h2>
+    <div>
+      <h3>Guides</h3>
+      <ul>
+        <li><a href="user-manual.html">User manual</a><span>Set up, use, clean and troubleshoot</span></li>
+        <li><a href="interaction-and-modes.html">Interaction and modes</a><span>How movement becomes a level and a light</span></li>
+        <li><a href="hardware-architecture.html">Hardware</a><span>Dimensions, parts and pins</span></li>
+        <li><a href="bluetooth-protocol.html">Bluetooth protocol</a><span>Write another client</span></li>
+        <li><a href="design-philosophy.html">Design</a><span>The research behind the object</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Original project PDFs</h3>
+      <ul>
+        <li><a href="assets/pdf/tone-board.pdf">Exhibition board</a><span>11.0 MB</span></li>
+        <li><a href="assets/pdf/tone-booklet.pdf">Booklet</a><span>17.9 MB</span></li>
+        <li><a href="assets/pdf/tone-project-folder.pdf">Project folder</a><span>18.6 MB</span></li>
+        <li><a href="assets/pdf/tone-user-manual.pdf">Product manual</a><span>4.6 MB</span></li>
+        <li><a href="assets/pdf/tone-technical-design.pdf">Technical drawing</a><span>1.2 MB</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="people" aria-labelledby="people-title">
+    <h2 id="people-title">Made by two people</h2>
+    <div class="person">
+      <img src="assets/renders/designer-sezin-sozden.jpg" width="600" height="600" loading="lazy" alt="Sezin Sözden">
+      <div>
+        <h3>Sezin Sözden</h3>
+        <p>Industrial design, research and renders. Tone was a 2025 graduation project at İzmir University of Economics, advised by Asst. Prof. Can Özcan, Lect. Özgür Deniz Çetin and Res. Asst. Anıl Dinç Demirbilek.</p>
+        <p class="links"><a href="https://sezinsozden.my.canva.site/portfolio">Portfolio</a> <a href="https://www.ffadgrad.ieu.edu.tr/id-projects/sezin-sozden">Graduation catalog</a> <a href="mailto:sezinsozden@gmail.com">Email</a></p>
+      </div>
+    </div>
+    <div class="person">
+      <img src="assets/renders/developer-atacan-yaymaci.jpg" width="460" height="460" loading="lazy" alt="Ata Can Yaymacı">
+      <div>
+        <h3>Ata Can Yaymacı</h3>
+        <p>ToneOS firmware for the ESP32 and the ToneTerminal desktop client.</p>
+        <p class="links"><a href="https://github.com/AtaCanYmc">GitHub</a> <a href="mailto:atacanymc@gmail.com">Email</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+{{footer}}
+</body>
+</html>

@@ -1,112 +1,61 @@
-[← Back to Root Repository](../../README.md)
+[Back to ToneProject](../../README.md)
 
 # ToneTerminal
 
-**Cross-Platform Python Desktop Companion for Tone Audio Controller**
-
-ToneTerminal runs as a lightweight desktop service on macOS and Windows. It continuously scans for the Tone hardware peripheral (`Tone Equalizer`) over Bluetooth Low Energy (BLE 5.1), performs initial volume synchronization, and listens for real-time mode and volume notifications to adjust the host system audio mixer.
-
----
-
-## Table of Contents
-
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Running ToneTerminal](#running-toneterminal)
-- [Running Tests](#running-tests)
-- [Audio Engine Mechanics](#audio-engine-mechanics)
-
----
-
-## Features
-
-- **Automated BLE Reconnection**: Scans for `Tone Equalizer` and establishes connection with zero manual pairing prompts.
-- **Bi-directional Volume Handshake**: Immediately queries the host OS volume upon connection and writes `vol:<level>` to the peripheral to synchronize the optical NeoPixel arc.
-- **Equalizer & Mode Segregation**: Distinguishes between `Volume` mode and equalizer profiles (`Bass`, `Treble`). EQ updates are logged and tracked without overriding master output gain.
-- **Defensive Bounds Clamping**: All received audio updates are strictly constrained to $[0, 100]$ to prevent unexpected audio spikes or script injection.
-- **Platform-Aware Dependencies**: `requirements.txt` specifies Windows-only libraries (`pycaw`, `comtypes`) with PEP 508 platform markers (`sys_platform == 'win32'`), preventing installation failures on macOS and Linux.
-
----
+ToneTerminal is the desktop client for Tone. It connects to the device over Bluetooth Low Energy and applies volume changes to macOS or Windows.
 
 ## Requirements
 
-- **Python**: 3.10 or newer
-- **Operating System**: macOS 12+ (Darwin) or Windows 10/11 (NT)
-- **Hardware**: Bluetooth 4.2+ Low Energy adapter
+- Python 3.10 or newer
+- macOS or Windows
+- A Bluetooth Low Energy adapter
+- A board running [ToneOS](../ToneOS/README.md)
 
----
-
-## Installation
+## Install and run
 
 ```bash
-# 1. Navigate to ToneTerminal
 cd libs/ToneTerminal
-
-# 2. Create and activate a virtual environment
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# 3. Install dependencies
+source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-```
-
----
-
-## Configuration
-
-ToneTerminal looks for environment variables in an optional `.env` file:
-
-```bash
-cp .env.example .env
-```
-
-| Variable | Default Value | Description |
-| :--- | :--- | :--- |
-| `DEVICE_NAME` | `Tone Equalizer` | Advertised BLE local device name to discover. |
-| `SERVICE_UUID` | `12345678-1234-1234-1234-1234567890ab` | GATT Service UUID configured in ToneOS. |
-| `CHARACTERISTIC_UUID` | `abcdefab-1234-1234-1234-abcdefabcdef` | GATT Characteristic UUID for notifications. |
-
----
-
-## Running ToneTerminal
-
-```bash
 python3 main.py
 ```
 
-### Expected Output
+ToneTerminal scans until it finds the device. A successful start looks like this:
+
 ```text
 [2026-11-18 15:20:00] [INFO]: Starting ToneTerminal (target device: 'Tone Equalizer')...
-[2026-11-18 15:20:00] [BLE]: Scanning for 'Tone Equalizer' nearby...
-[2026-11-18 15:20:02] [BLE]: Device found: Tone Equalizer - XX:XX:XX:XX:XX:XX
-[2026-11-18 15:20:02] [INFO]: Current host volume: 65%
-[2026-11-18 15:20:02] [INFO]: Connected to Tone Equalizer (XX:XX:XX:XX:XX:XX)
-[2026-11-18 15:20:02] [INFO]: Listening for tone notifications...
+[2026-11-18 15:20:05] [INFO]: Device found: Tone Equalizer - XX:XX:XX:XX:XX:XX
+[2026-11-18 15:20:05] [BLE]: Device 'Tone Equalizer' found nearby. Establishing connection...
+[2026-11-18 15:20:05] [INFO]: Current host volume: 65%
+[2026-11-18 15:20:06] [INFO]: Connected to Tone Equalizer (XX:XX:XX:XX:XX:XX)
+[2026-11-18 15:20:06] [INFO]: Listening for tone notifications...
 ```
 
-To stop ToneTerminal, press `Ctrl+C`. The process handles `SIGINT` gracefully and exits cleanly.
+Press `Ctrl+C` to stop.
 
----
+## Configure
 
-## Running Tests
+The defaults match ToneOS. To change them, copy `.env.example` to `.env` and edit the values.
 
-ToneTerminal uses Python's standard library `unittest` framework. Tests can be run without any third-party dependencies:
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `DEVICE_NAME` | `Tone Equalizer` | Matches any advertised name that contains this text |
+| `CHARACTERISTIC_UUID` | `abcdefab-1234-1234-1234-abcdefabcdef` | Reserved. The client uses the first characteristic that supports notifications. |
+| `SERVICE_UUID` | `12345678-1234-1234-1234-1234567890ab` | Reserved. Not used to filter devices. |
+
+## Test
+
+The tests use Python's `unittest` and need no hardware.
 
 ```bash
 python3 -m unittest discover tests
 ```
 
----
+## Known limits
 
-## Audio Engine Mechanics
+- Bass and treble changes are logged and not applied.
+- The client exits when the connection closes. Reset the board, then start it again.
+- Linux is not supported for volume control.
 
-### macOS (Darwin)
-Interacts with the system CoreAudio daemon via sanitized AppleScript calls:
-- Query volume: `osascript -e "output volume of (get volume settings)"`
-- Set volume: `osascript -e "set volume output volume <0-100>"`
-
-### Windows (NT)
-Interacts with the Windows Core Audio APIs via `pycaw` (`IAudioEndpointVolume`):
-- Scalar normalization: `volume_control.SetMasterVolumeLevelScalar(percent / 100.0, None)`
+[Bluetooth protocol](../../docs/bluetooth-protocol.md) documents the messages and the system calls behind volume control.

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} | Tone</title>
+  <meta name="description" content="{{summary}}">
+  <link rel="canonical" href="{{base_url}}{{output}}">
+  <meta property="og:title" content="{{title}} | Tone">
+  <meta property="og:description" content="{{summary}}">
+  <meta property="og:image" content="{{base_url}}assets/renders/tone-hero-desktop.jpg">
+  <meta name="theme-color" content="#dfdfdf">
+  <link rel="icon" type="image/svg+xml" href="assets/tone-logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+{{header}}
+<div class="guide">
+  <nav class="guide-nav" aria-label="Guides">
+    <ul>
+{{nav}}
+    </ul>
+  </nav>
+  <main id="main" class="prose">
+{{body}}
+    <p class="edit"><a href="{{repo_url}}/edit/main/docs/{{source}}">Edit this page on GitHub</a></p>
+  </main>
+</div>
+{{footer}}
+</body>
+</html>

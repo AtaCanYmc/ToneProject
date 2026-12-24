@@ -21,8 +21,7 @@ Coordinators:
 - Res. Asst. Anıl Dinç DEMİRBİLEK
 
 /* SITE & TECHNOLOGY */
-Standards: HTML5, CSS3, ES6+, Web Audio API, Web Bluetooth API
-Architecture: Zero-Dependency Vanilla Web Components, CSS Custom Properties Design System
+Site: Plain HTML, CSS and JavaScript, built from Markdown with Python-Markdown
 Microcontroller: ESP32 / ESP32-C3 (PlatformIO, Arduino ESP32 framework)
 Firmware Libraries: Adafruit NeoPixel, ESP32 BLE Arduino
 Desktop Client: Python 3.10+, Bleak (BLE), pycaw (Windows CoreAudio), osascript (macOS)

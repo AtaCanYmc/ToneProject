@@ -80,10 +80,18 @@ test: ## Run ToneTerminal unit test suite
 # Documentation & Local Web Preview
 # ------------------------------------------------------------------------------
 
+.PHONY: docs-install
+docs-install: ## Install the documentation site build dependency
+	$(PYTHON) -m pip install -r site/requirements.txt
+
+.PHONY: docs-build
+docs-build: ## Build the documentation site into _site/ and check its links
+	$(PYTHON) site/build.py
+
 .PHONY: docs-serve
-docs-serve: ## Launch local HTTP server to preview Tone documentation site (http://localhost:8000)
+docs-serve: docs-build ## Build and preview the documentation site (http://localhost:8000)
 	@echo -e "$(COLOR_CYAN)Serving documentation at http://localhost:8000/ ...$(COLOR_RESET)"
-	$(PYTHON) -m http.server 8000 --directory docs
+	$(PYTHON) -m http.server 8000 --directory _site
 
 # ------------------------------------------------------------------------------
 # Meta & Cleanup
@@ -98,5 +106,5 @@ clean: firmware-clean ## Clean all local Python bytecode, test cache, and firmwa
 	@echo -e "$(COLOR_CYAN)Cleaning Python cache directories...$(COLOR_RESET)"
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	find . -type f -name "*.pyc" -delete 2>/dev/null || true
-	rm -rf .pytest_cache
+	rm -rf .pytest_cache _site
 	@echo -e "$(COLOR_GREEN)Repository cleaned.$(COLOR_RESET)"
