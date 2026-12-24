@@ -98,6 +98,9 @@ def connect_to_ble_device() -> bool:
     except Exception as e:
         log(f"Connection Error: {e}", "ERROR")
         return False
+    finally:
+        # save_ble_device_nearby only accepts a device while this is empty
+        tone_device = None
 
 
 def handle_notification(sender: BleakGATTCharacteristic, data: bytearray):

@@ -11,7 +11,7 @@ This manual covers the current prototype: a board running ToneOS and a computer 
 5. Install and start ToneTerminal. See the [ToneTerminal README](../libs/ToneTerminal/README.md).
 6. Wait for `Connected to Tone Equalizer` in the terminal.
 
-The computer's volume stays as it is until you first turn the saddle.
+The ring then shows the computer's current volume. The volume stays as it is until you first turn the saddle.
 
 > [!WARNING]
 > The level follows the direction of the saddle, so one movement can jump to a high volume. Take headphones off, or start with a gentle movement near zero, until you know the positions.
@@ -36,7 +36,7 @@ Do not use alcohol, bleach, abrasive cleaners or a wet cloth. Keep Tone away fro
 | Problem | What to do |
 | :--- | :--- |
 | ToneTerminal never finds the device | Reset the board. Close any other client that is connected to it. On macOS, allow your terminal application under System Settings, Privacy & Security, Bluetooth. |
-| ToneTerminal closed and will not reconnect | Reset the board, then start ToneTerminal again. Tone stops advertising after a disconnect. |
+| The connection drops | Wait. ToneTerminal scans and connects again by itself. If it does not find the device, reset the board. |
 | The level drifts or changes without a touch | Reset the board with the saddle centered and untouched. |
 | The ring stays dark | At level 0 no LEDs are lit, so turn the saddle first. If it is still dark, check the 5 V supply, ground and LED data pin. |
 | Turning works but the volume does not change | Press until the ring flashes white. The device may be in bass or treble mode. |

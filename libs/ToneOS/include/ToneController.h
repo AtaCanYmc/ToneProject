@@ -17,6 +17,11 @@
 #define MODE_COUNT 3
 
 /**
+ * @brief Index of the mode that follows the host's volume.
+ */
+#define VOLUME_MODE_INDEX 0
+
+/**
  * @brief Structure representing a mode, with a name, value range, current value, color and brightness.
  */
 struct mode {
@@ -50,6 +55,13 @@ private:
      * @param value The value to be set within the mode's range.
      */
     void setCurrentValue(int value);
+
+    /**
+     * @brief Sets the level of the Volume mode without notifying the host.
+     * Redraws the LED ring only if Volume is the active mode.
+     * @param volume Volume from the host (0-100).
+     */
+    void setHostVolume(int volume);
 
     /**
      * @brief Maps a given joystick angle to the current mode's value range.

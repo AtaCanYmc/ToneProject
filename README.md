@@ -37,8 +37,8 @@ Tone is a working prototype. The design documents describe the complete product,
 | LED ring shows level and mode color | Works |
 | Volume control on macOS and Windows | Works |
 | Bass and treble | Sent by the device and logged by the client. Not applied to the audio output. |
-| Ring starts at the computer's current volume | The client sends the value. The firmware does not read it yet. |
-| Reconnect after a dropped connection | Not implemented. Reset the board, then restart the client. |
+| Ring starts at the computer's current volume | Implemented. Not yet tested on hardware. |
+| Reconnect after a dropped connection | Implemented. Not yet tested on hardware. |
 | Power button, battery, mobile app, custom colors | Design only |
 
 ## How it works

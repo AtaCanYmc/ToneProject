@@ -10,6 +10,7 @@
 #include <BLEServer.h>
 #include <BLEUtils.h>
 #include <BLE2902.h>
+#include <atomic>
 
 #define SERVICE_UUID        "12345678-1234-1234-1234-1234567890ab"
 #define CHARACTERISTIC_UUID "abcdefab-1234-1234-1234-abcdefabcdef"
@@ -42,8 +43,8 @@ public:
     void begin();
 
     /**
-     * @brief Updates the Bluetooth connection state.
-     * This method checks if the device is connected and starts advertising if it is.
+     * @brief Restarts advertising after a client disconnects.
+     * Call regularly from the main loop.
      */
     void update();
 
@@ -62,10 +63,11 @@ public:
     void sendData(const KVP *kvp, int numKVP);
 
     /**
-     * @brief Receives data from BLE.
-     * This method checks if there is any data available and prints it to the serial monitor.
+     * @brief Takes the last volume written by the host, if there is a new one.
+     * Call from the main loop. Each host write is returned at most once.
+     * @return Volume from 0 to 100, or -1 if nothing new was written.
      */
-    String receiveData();  // Receives data from BLE
+    int takeHostVolume();
 
     /**
      * @brief Checks if the device is connected.
@@ -78,6 +80,9 @@ private:
     String _deviceName{};
     bool _isConnected;
     bool _hasClient;
+    // Set in BLE callbacks, consumed in the main loop.
+    std::atomic<bool> _restartAdvertising{false};
+    std::atomic<int> _hostVolume{-1};
     BLEServer* _bleServer{};  // BLE server object
     BLEAdvertising* _bleAdvertising{};  // Advertising object for discoverability
     BLEService* _bleService{};  // BLE service
@@ -88,6 +93,15 @@ private:
         explicit MyServerCallbacks(BluetoothController* controller) : _controller(controller) {}
         void onConnect(BLEServer* pServer) override;
         void onDisconnect(BLEServer* pServer) override;
+
+    private:
+        BluetoothController* _controller;
+    };
+
+    class MyCharacteristicCallbacks : public BLECharacteristicCallbacks {  // Callback class for host writes
+    public:
+        explicit MyCharacteristicCallbacks(BluetoothController* controller) : _controller(controller) {}
+        void onWrite(BLECharacteristic* pCharacteristic) override;
 
     private:
         BluetoothController* _controller;
