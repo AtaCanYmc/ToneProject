@@ -27,7 +27,7 @@
   <path class="l" d="M184 140H696" marker-end="url(#ble-a)"/>
   <text class="" x="440" y="175" text-anchor="middle">Connect</text>
   <path class="l" d="M696 184H184" marker-end="url(#ble-a)"/>
-  <text class="" x="440" y="227" text-anchor="middle">Write "vol:65" (stored, not used yet)</text>
+  <text class="" x="440" y="227" text-anchor="middle">Write "vol:65" (sets the volume level)</text>
   <path class="l" d="M696 236H184" marker-end="url(#ble-a)"/>
   <text class="" x="440" y="279" text-anchor="middle">Enable notifications</text>
   <path class="l" d="M696 288H184" marker-end="url(#ble-a)"/>

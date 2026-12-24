@@ -48,12 +48,14 @@ vol:65
 
 ToneTerminal writes this once after it connects. The number is the computer's volume from 0 to 100.
 
+ToneOS sets the level of the volume mode to this number and limits it to 0 to 100. The LED ring changes only if volume is the active mode. ToneOS does not send a notification in reply, and it ignores a write in any other format. Bass and treble start at 0 when the board starts.
+
 > [!NOTE]
-> ToneOS stores the write but does not act on it yet. `BluetoothController::receiveData()` exists and nothing calls it, so every mode starts at 0 when the board starts.
+> Starting volume and reconnecting are not yet tested on hardware.
 
 ## Disconnecting
 
-The ESP32 BLE library does not advertise again after a client disconnects unless the firmware asks it to, and ToneOS does not. Reset the board before you connect again. ToneTerminal also exits when the connection closes.
+ToneOS advertises again after a client disconnects. When the connection closes or fails, ToneTerminal waits 3 seconds, then scans until it finds the device. It sends the starting volume again each time it connects.
 
 ## How the client applies volume
 

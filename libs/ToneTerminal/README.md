@@ -32,7 +32,7 @@ ToneTerminal scans until it finds the device. A successful start looks like this
 [2026-11-18 15:20:06] [INFO]: Listening for tone notifications...
 ```
 
-Press `Ctrl+C` to stop.
+If the connection closes, ToneTerminal waits 3 seconds and scans again. Press `Ctrl+C` to stop.
 
 ## Configure
 
@@ -55,7 +55,7 @@ python3 -m unittest discover tests
 ## Known limits
 
 - Bass and treble changes are logged and not applied.
-- The client exits when the connection closes. Reset the board, then start it again.
+- Reconnecting is not yet tested on hardware.
 - Linux is not supported for volume control.
 
 [Bluetooth protocol](../../docs/bluetooth-protocol.md) documents the messages and the system calls behind volume control.

@@ -40,16 +40,15 @@ The serial log prints `ToneOS started` when setup is complete.
 | `src/ToneController.cpp` | Modes, angle-to-level mapping and the update loop |
 | `src/JoyController.cpp` | Calibration, dead zone, angle and press detection |
 | `src/PixelController.cpp` | LED ring output |
-| `src/BluetoothController.cpp` | GATT service, advertising and notifications |
+| `src/BluetoothController.cpp` | GATT service, advertising, notifications and host writes |
 
 Headers are in `include/`. `CMakeLists.txt` is there for editor indexing. PlatformIO does the build.
 
 ## Known limits
 
-- Starting volume from the host is received but not used.
-- Advertising does not restart after a disconnect. Reset the board to connect again.
+- Starting volume and advertising after a disconnect are not yet tested on hardware.
 - The brightness argument of `setMode` is stored but not applied.
 - Mode changes are not sent until the next level change.
-- Levels are lost when the board restarts.
+- Levels are lost when the board restarts. The client sends the volume again when it connects.
 
 [Interaction and modes](../../docs/interaction-and-modes.md) and [Bluetooth protocol](../../docs/bluetooth-protocol.md) describe the behavior in detail.

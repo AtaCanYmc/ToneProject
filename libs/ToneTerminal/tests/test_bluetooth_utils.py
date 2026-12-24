@@ -5,6 +5,7 @@ import os
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+import bluetooth_utils
 from bluetooth_utils import handle_notification, find_notify_uuid
 
 
@@ -66,6 +67,64 @@ class TestBluetoothUtils(unittest.TestCase):
 
         found = find_notify_uuid([service])
         self.assertEqual(found, char_notify)
+
+
+class FakeClient:
+    """Stands in for BleakClient. The connection closes right after setup."""
+
+    connect_error = None
+    writes = []
+
+    def __init__(self, address):
+        self.is_connected = True
+        characteristic = MagicMock(properties=["read", "write", "notify"])
+        self.services = [MagicMock(characteristics=[characteristic])]
+
+    async def __aenter__(self):
+        if self.connect_error:
+            raise self.connect_error
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def write_gatt_char(self, characteristic, data):
+        self.writes.append(data)
+
+    async def start_notify(self, characteristic, callback):
+        self.is_connected = False
+
+
+@patch("bluetooth_utils.get_volume_data_as_int", return_value=65)
+class TestConnectionLifecycle(unittest.TestCase):
+
+    def setUp(self):
+        self.device = MagicMock(address="AA:BB")
+        self.device.name = "Tone Equalizer"
+        bluetooth_utils.tone_device = None
+        self.addCleanup(setattr, bluetooth_utils, "tone_device", None)
+
+    def connect(self, **client_attributes):
+        client = type("Client", (FakeClient,), {"writes": [], **client_attributes})
+        self.assertTrue(bluetooth_utils.save_ble_device_nearby(self.device))
+        with patch("bluetooth_utils.BleakClient", client):
+            return bluetooth_utils.connect_to_ble_device(), client
+
+    def test_device_can_be_found_again_after_connection_closes(self, _):
+        result, client = self.connect()
+        self.assertTrue(result)
+        self.assertEqual(client.writes, [b"vol:65"])
+        self.assertIsNone(bluetooth_utils.tone_device)
+        self.assertTrue(bluetooth_utils.save_ble_device_nearby(self.device))
+
+    def test_device_can_be_found_again_after_connection_error(self, _):
+        result, _client = self.connect(connect_error=OSError("unreachable"))
+        self.assertFalse(result)
+        self.assertTrue(bluetooth_utils.save_ble_device_nearby(self.device))
+
+    def test_keyboard_interrupt_is_not_swallowed(self, _):
+        with self.assertRaises(KeyboardInterrupt):
+            self.connect(connect_error=KeyboardInterrupt())
 
 
 if __name__ == "__main__":

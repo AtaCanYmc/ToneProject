@@ -5,6 +5,24 @@
 #include "BluetoothController.h"
 
 /**
+ * @brief Parses a "vol:<number>" message from the host.
+ * @return Volume limited to 0-100, or -1 if the message is not valid.
+ */
+static int parseHostVolume(const std::string &message) {
+    static const char prefix[] = "vol:";
+    const size_t prefixLength = sizeof(prefix) - 1;
+    if (message.compare(0, prefixLength, prefix) != 0) return -1;
+
+    const char *number = message.c_str() + prefixLength;
+    if (*number != '-' && !isdigit((unsigned char) *number)) return -1;
+
+    char *end;
+    const long value = strtol(number, &end, 10);
+    if (end == number || end != message.c_str() + message.length()) return -1;
+    return value < 0 ? 0 : value > 100 ? 100 : (int) value;
+}
+
+/**
  * @brief BluetoothController handles Bluetooth Low Energy (BLE) communication.
  * It initializes the BLE server, manages connections, and sends/receives data.
  * @param deviceName Name of the Bluetooth device.
@@ -34,6 +52,7 @@ void BluetoothController::begin() {
     );
 
     _bleCharacteristic->addDescriptor(new BLE2902());
+    _bleCharacteristic->setCallbacks(new MyCharacteristicCallbacks(this));
     _bleCharacteristic->setValue("Ready");
     _bleService->start();
 
@@ -43,12 +62,13 @@ void BluetoothController::begin() {
 }
 
 /**
- * @brief Updates the Bluetooth connection state.
- * This method checks if the device is connected and starts advertising if it is.
+ * @brief Restarts advertising after a client disconnects.
+ * The BLE library does not do this by itself.
  */
 void BluetoothController::update() {
-    if (_isConnected) {
+    if (_restartAdvertising.exchange(false)) {
         BLEDevice::startAdvertising();
+        Serial.println("[BLE] - Advertising again.");
     }
 }
 
@@ -128,18 +148,11 @@ void BluetoothController::sendData(const KVP *kvp, int numKVP) {
 }
 
 /**
- * @brief Receives data from BLE.
- * This method checks if there is any data available and prints it to the serial monitor.
- * @return The received data as a String.
+ * @brief Takes the last volume written by the host, if there is a new one.
+ * @return Volume from 0 to 100, or -1 if nothing new was written.
  */
-String BluetoothController::receiveData() {
-    if (_bleCharacteristic->getValue().length() > 0) {
-        String data = _bleCharacteristic->getValue().c_str();
-        Serial.println("[BLE] - Received data: " + data);
-        return data;
-    }
-
-    return "";
+int BluetoothController::takeHostVolume() {
+    return _hostVolume.exchange(-1);
 }
 
 /**
@@ -167,7 +180,19 @@ void BluetoothController::MyServerCallbacks::onConnect(BLEServer *pServer) {
 void BluetoothController::MyServerCallbacks::onDisconnect(BLEServer *pServer) {
     _controller->_isConnected = false;
     _controller->_hasClient = false;
+    _controller->_restartAdvertising = true;
     Serial.println("[BLE] - Client disconnected.");
+}
+
+/**
+ * @brief Callback for host writes to the characteristic.
+ * Runs in the BLE task, so it only stores the volume for the main loop.
+ */
+void BluetoothController::MyCharacteristicCallbacks::onWrite(BLECharacteristic *pCharacteristic) {
+    const int volume = parseHostVolume(pCharacteristic->getValue());
+    if (volume >= 0) {
+        _controller->_hostVolume = volume;
+    }
 }
 
 // End of BluetoothController.cpp

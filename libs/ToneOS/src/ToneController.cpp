@@ -35,6 +35,12 @@ void ToneController::begin() {
 }
 
 void ToneController::update() {
+    bluetooth->update();
+    const int hostVolume = bluetooth->takeHostVolume();
+    if (hostVolume != -1) {
+        this->setHostVolume(hostVolume);
+    }
+
     if (joystick->isPressed()) {
         this->nextMode();
         while (joystick->isPressed()) {
@@ -112,6 +118,15 @@ void ToneController::setCurrentValue(int value) {
         modes[this->currentModeIndex].color[2]
     );
     pixel->show();
+}
+
+void ToneController::setHostVolume(int volume) {
+    if (this->currentModeIndex == VOLUME_MODE_INDEX) {
+        this->setCurrentValue(volume);
+        return;
+    }
+    mode &volumeMode = modes[VOLUME_MODE_INDEX];
+    volumeMode.currentValue = constrain(volume, volumeMode.minValue, volumeMode.maxValue);
 }
 
 int ToneController::getMappedValue(int angle, int maxAngle) {

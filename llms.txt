@@ -2,7 +2,7 @@
 
 > Tone is an open-source desktop sound controller: an ESP32 device with a joystick-mounted saddle and an LED ring, and a Python client that applies volume changes to macOS or Windows over Bluetooth Low Energy. Industrial design by Sezin Sözden (graduation project, İzmir University of Economics, 2025). Firmware and software by Ata Can Yaymacı.
 
-Tone is a working prototype. Turning, mode changes, the LED ring and system volume work. Bass and treble levels are sent to the client and logged, but not applied to audio. The client writes `vol:<0-100>` after connecting, but the firmware does not use it yet. The device does not advertise again after a disconnect until it is reset. The mobile app, power button and custom colors exist only in the design documents.
+Tone is a working prototype. Turning, mode changes, the LED ring and system volume work. Bass and treble levels are sent to the client and logged, but not applied to audio. The client writes `vol:<0-100>` after connecting, and the firmware sets the volume mode to that level. After a disconnect the device advertises again and the client scans again. Starting volume and reconnecting are not yet tested on hardware. The mobile app, power button and custom colors exist only in the design documents.
 
 - Modes: Volume `rgb(255, 255, 180)`, Bass `rgb(138, 43, 226)`, Treble `rgb(255, 130, 20)`, each 0 to 100
 - Pins, ESP32 DevKit (default): X 34, Y 35, switch 25, LED data 13, 13 LEDs
