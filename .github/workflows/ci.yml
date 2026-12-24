@@ -139,3 +139,8 @@ jobs:
               exit(1)
           print("Internal documentation links verified successfully.")
           '
+
+      - name: Build Documentation Site and Check Links
+        run: |
+          pip install -r site/requirements.txt
+          python site/build.py

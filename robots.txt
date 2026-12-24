@@ -1,7 +1,7 @@
-# robots.txt for Tone Project (https://atacanymc.github.io/ToneProject/)
+# robots.txt for Tone Project (https://atacanymc.com.tr/ToneProject/)
 User-agent: *
 Allow: /
 
 # Canonical Site & Repository
-# Site: https://atacanymc.github.io/ToneProject/
+# Site: https://atacanymc.com.tr/ToneProject/
 # Repository: https://github.com/AtaCanYmc/ToneProject

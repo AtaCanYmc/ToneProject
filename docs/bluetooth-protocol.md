@@ -1,68 +1,75 @@
-# Bluetooth Low Energy Protocol & Architecture
+# Bluetooth protocol
 
-Tone communicates with host computers and mobile devices over Bluetooth Low Energy (BLE 5.1).
+Tone is a Bluetooth Low Energy peripheral with one GATT service and one characteristic. A client connects, subscribes to notifications and receives a JSON message each time the level changes.
 
----
+## Service
 
-## GATT Service & Characteristic Architecture
+The device advertises as `Tone Equalizer`.
 
-Tone acts as a BLE GATT Server advertising under the local device name **`Tone Equalizer`**.
+| Item | UUID | Properties |
+| :--- | :--- | :--- |
+| Service | `12345678-1234-1234-1234-1234567890ab` | |
+| Characteristic | `abcdefab-1234-1234-1234-abcdefabcdef` | Read, write, notify |
+| Client configuration descriptor | `00002902-0000-1000-8000-00805f9b34fb` | Read, write |
 
-| Attribute Type | Identifier (UUID) | Properties | Description |
-| :--- | :--- | :--- | :--- |
-| **Primary Service** | `12345678-1234-1234-1234-1234567890ab` | None | Primary container service for Tone communications. |
-| **Stream Characteristic** | `abcdefab-1234-1234-1234-abcdefabcdef` | Read, Write, Notify | Bidirectional channel for handshake and real-time updates. |
-| **Client Characteristic Config (CCCD)** | `00002902-0000-1000-8000-00805f9b34fb` | Read, Write | Standard BLE descriptor used by client to subscribe to notifications. |
+These are placeholder-style UUIDs. Replace them in [`BluetoothController.h`](../libs/ToneOS/include/BluetoothController.h) before you ship a device based on this code.
 
----
+The characteristic has no pairing or encryption requirement. Any nearby client can connect, read and write.
 
-## Connection Sequence & Handshake
+## Connection sequence
 
-![Tone BLE Handshake and Telemetry Sequence](assets/diagrams/ble-handshake-sequence.svg)
+![The host scans, connects, writes its current volume and enables notifications. The device then sends a JSON notification each time the level changes, and the host sets the system volume.](../assets/diagrams/ble-handshake-sequence.svg)
 
----
+## Messages
 
-## Packet Specifications
+### Level change, device to host
 
-### 1. Host to Device: Initial Sync
-Sent by the host immediately after connecting:
-```text
-vol:<integer 0-100>
-```
-*Example*: `vol:45` synchronizes the device's Volume mode to $45\%$ before the user touches the dial.
+ToneOS sends a UTF-8 JSON object when the level of the active mode changes. All values are strings.
 
-### 2. Device to Host: Event Notifications
-Emitted by `BluetoothController::sendData` upon joystick rotation or mode updates:
 ```json
-{
-  "mode": "Volume",
-  "value": "78"
-}
+{"mode": "Volume", "value": "78", "r": "255", "g": "255", "b": "180"}
 ```
-*Encoding*: UTF-8 string formatted as JSON.
 
----
+| Field | Value |
+| :--- | :--- |
+| `mode` | `Volume`, `Bass` or `Treble` |
+| `value` | `0` to `100` |
+| `r`, `g`, `b` | LED color of the mode, each `0` to `255` |
 
-## Operating System Audio Adapters
+The message is longer than 20 bytes, so the connection needs an MTU above the BLE default of 23. ToneTerminal leaves this to the operating system. A client that receives cut-off JSON should request a larger MTU.
 
-The companion desktop client (`ToneTerminal/utils.py`) intercepts notifications and drives the OS audio engine:
+Pressing the saddle to change mode does not send a message. The client learns the new mode from the next level change.
 
-### macOS (`Darwin`)
-Directly executes AppleScript via `osascript`:
-```bash
-osascript -e "set volume output volume <percent>"
+### Starting volume, host to device
+
+```text
+vol:65
 ```
-Querying current volume:
+
+ToneTerminal writes this once after it connects. The number is the computer's volume from 0 to 100.
+
+> [!NOTE]
+> ToneOS stores the write but does not act on it yet. `BluetoothController::receiveData()` exists and nothing calls it, so every mode starts at 0 when the board starts.
+
+## Disconnecting
+
+The ESP32 BLE library does not advertise again after a client disconnects unless the firmware asks it to, and ToneOS does not. Reset the board before you connect again. ToneTerminal also exits when the connection closes.
+
+## How the client applies volume
+
+ToneTerminal limits every value to 0 to 100 before it uses it.
+
+On macOS it runs AppleScript:
+
 ```bash
+osascript -e "set volume output volume 65"
 osascript -e "output volume of (get volume settings)"
 ```
 
-### Windows (`nt`)
-Interfaces with the Core Audio Windows Mixer API via `pycaw`:
+On Windows it calls the Core Audio endpoint through `pycaw`:
+
 ```python
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
-devices = AudioUtilities.GetSpeakers()
-interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-volume = cast(interface, POINTER(IAudioEndpointVolume))
-volume.SetMasterVolumeLevelScalar(percent / 100.0, None)
+volume_control.SetMasterVolumeLevelScalar(volume / 100.0, None)
 ```
+
+Bass and treble messages are written to the log with the level `EQ`. Neither operating system exposes a system-wide equalizer through these interfaces, so applying them needs an audio driver or a separate equalizer application.

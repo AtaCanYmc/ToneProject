@@ -11,7 +11,9 @@ permissions:
 jobs:
   owner-auto-merge:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == github.repository_owner
+    if: |
+      github.event.pull_request.user.login == github.repository_owner &&
+      !github.event.pull_request.draft
     steps:
       - name: Approve and Queue Squash Auto-Merge
         run: |

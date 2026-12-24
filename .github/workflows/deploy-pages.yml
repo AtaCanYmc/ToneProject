@@ -6,6 +6,10 @@ on:
     paths:
       - "docs/**"
       - "assets/**"
+      - "site/**"
+      - "llms.txt"
+      - "humans.txt"
+      - "robots.txt"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -31,15 +35,20 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
-      - name: Copy Assets for Static Hosting
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Build Site
         run: |
-          mkdir -p docs/assets
-          cp -r assets/* docs/assets/ 2>/dev/null || true
+          pip install -r site/requirements.txt
+          python site/build.py
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: "docs"
+          path: "_site"
 
       - name: Deploy to GitHub Pages
         id: deployment

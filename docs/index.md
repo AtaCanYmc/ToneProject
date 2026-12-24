@@ -1,46 +1,33 @@
-# Tone Documentation Portal
+# Tone documentation
 
-Welcome to the technical and industrial design documentation for **Tone**, a tactile desktop sound controller and hardware equalizer.
+These guides describe the Tone hardware, its firmware and its desktop client. Each one separates what the current prototype does from what the product design proposes.
 
----
+## Start here
 
-## Documentation Index
-
-| Document | Description |
+| Guide | Read it to |
 | :--- | :--- |
-| [Design Philosophy](design-philosophy.md) | Industrial design origin, 5N1K research, tactile interaction model, and design problem definition. |
-| [Hardware Architecture](hardware-architecture.md) | Mechanical assembly, exploded views, materials, component layout, and microcontroller pinout specifications. |
-| [Interaction & Modes](interaction-and-modes.md) | Gesture mechanics (tap, rotate, tilt), 3 audio parameter modes (Volume, Bass, Treble), and LED arc feedback. |
-| [Bluetooth Protocol](bluetooth-protocol.md) | BLE GATT server architecture, service/characteristic UUIDs, JSON packet schemas, and OS volume integration. |
-| [User Manual](user-manual.md) | Unboxing, pairing, operation, maintenance, microfiber cleaning instructions, and troubleshooting guide. |
+| [User manual](user-manual.md) | Set up, use, clean and troubleshoot Tone |
+| [Interaction and modes](interaction-and-modes.md) | See how movement becomes a level and a light |
+| [Hardware](hardware-architecture.md) | Check dimensions, parts and pin assignments |
+| [Bluetooth protocol](bluetooth-protocol.md) | Write another client for the device |
+| [Design](design-philosophy.md) | Learn why Tone looks and behaves as it does |
 
----
+Setup for each code package is in its own README: [ToneOS firmware](../libs/ToneOS/README.md) and [ToneTerminal client](../libs/ToneTerminal/README.md).
 
-## Architectural Summary
+## System overview
 
-Tone bridges physical haptics with digital sound processing:
+![Joystick input goes to ToneOS on the ESP32, which lights the LED ring and notifies ToneTerminal over Bluetooth Low Energy. ToneTerminal sets the system volume on macOS or Windows.](../assets/diagrams/system-architecture.svg)
 
-![Tone System Architecture](assets/diagrams/system-architecture.svg)
+ToneOS reads the joystick, updates the LED ring and sends each new level as a Bluetooth notification. ToneTerminal receives the notification and sets the system volume. The computer keeps playing audio through its own output. No sound passes through Tone.
 
----
+## Original project documents
 
-## Source PDF Documents & Downloads
+Sezin Sözden produced these PDFs for the 2025 graduation project.
 
-All original project documents from the graduation thesis and engineering design:
-
-| Document | Format | Description | Direct Link |
-| :--- | :---: | :--- | :--- |
-| **Technical Design CAD (Sheet DM-495)** | PDF (1.2 MB) | Orthographic 1:1 blueprint, sections, tolerances, and USB-C port cutout | [View PDF](assets/pdf/tone-technical-design.pdf) |
-| **Tone User Manual** | PDF (4.6 MB) | User onboarding, pairing guide, gesture operations, and care instructions | [View PDF](assets/pdf/tone-user-manual.pdf) |
-| **Tone Project Booklet** | PDF (17.9 MB) | 5N1K user research, interaction mechanics, and form exploration studies | [View PDF](assets/pdf/tone-booklet.pdf) |
-| **Comprehensive Project Dossier** | PDF (18.6 MB) | Full graduation portfolio folder, sketches, mockups, and CMF palettes | [View PDF](assets/pdf/tone-project-folder.pdf) |
-| **Graduation Exhibition Board** | PDF (11.0 MB) | Large-format presentation board with high-res exploded assemblies | [View PDF](assets/pdf/tone-board.pdf) |
-
----
-
-## References & Credits
-
-- **Industrial Design & Concept**: **Sezin Sözden** ([sezinsozden@gmail.com](mailto:sezinsozden@gmail.com) · [Graduation Catalog](https://www.ffadgrad.ieu.edu.tr/id-projects/sezin-sozden) · [Portfolio](https://sezinsozden.my.canva.site/portfolio))
-  - *Graduation Project 2025* · İzmir University of Economics (FFAD)
-  - *Advisors*: Asst. Prof. Can ÖZCAN, Lect. Özgür Deniz ÇETİN, Res. Asst. Anıl Dinç DEMİRBİLEK
-- **Software & Firmware Engineering**: **Ata Can Yaymacı** ([@AtaCanYmc](https://github.com/AtaCanYmc) · [ToneProject](https://github.com/AtaCanYmc/ToneProject))
+| Document | Contents | Size |
+| :--- | :--- | ---: |
+| [Technical drawing](../assets/pdf/tone-technical-design.pdf) | Sheet DM-495: top, front and side views, and section A-A' | 1.2 MB |
+| [User manual](../assets/pdf/tone-user-manual.pdf) | The product manual as designed | 4.6 MB |
+| [Exhibition board](../assets/pdf/tone-board.pdf) | One-page project summary with exploded view | 11.0 MB |
+| [Booklet](../assets/pdf/tone-booklet.pdf) | Research, sketches, renders and interface | 17.9 MB |
+| [Project folder](../assets/pdf/tone-project-folder.pdf) | The full record, from research to packaging | 18.6 MB |
